@@ -4,12 +4,9 @@ import { SplitTextReveal } from '../components/kinetic/SplitTextReveal';
 import { DecryptedText } from '../components/kinetic/DecryptedText';
 import { MagneticButton } from '../components/kinetic/MagneticButton';
 import { VelocityMarquee } from '../components/kinetic/VelocityMarquee';
-import type { AuthenticatedSession } from '../types/rivox';
+import { STUDIO_URL } from '../config/studio';
 
 interface LaunchCTAActProps {
-  onOpenLogin: () => void;
-  session: AuthenticatedSession | null;
-  onOpenConsole: () => void;
   velocityRef: MutableRefObject<number>;
   reducedMotion: boolean;
 }
@@ -25,9 +22,6 @@ const MARQUEE_SPECS = [
 ];
 
 export function LaunchCTAAct({
-  onOpenLogin,
-  session,
-  onOpenConsole,
   velocityRef,
   reducedMotion,
 }: LaunchCTAActProps) {
@@ -55,11 +49,11 @@ export function LaunchCTAAct({
 
           <div className="flex flex-col items-start lg:items-end gap-4 shrink-0">
             <MagneticButton
-              onClick={session ? onOpenConsole : onOpenLogin}
+              href={STUDIO_URL}
               strength={0.32}
-              className="tap-target swiss-btn swiss-btn-primary h-13 px-8 cursor-pointer"
+              className="tap-target swiss-btn swiss-btn-primary h-13 px-8 cursor-pointer no-underline"
             >
-              <span>{session ? 'Open Console' : 'Operator Login'}</span>
+              <span>Operator Login</span>
               <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </MagneticButton>
             <p className="font-mono-tech text-[10px] tracking-[0.12em] uppercase text-[#8994ab] lg:text-right max-w-xs">

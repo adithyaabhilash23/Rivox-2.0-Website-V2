@@ -1,5 +1,6 @@
-import { Pause, Play, ShieldAlert, Volume2, VolumeX } from 'lucide-react';
-import { ACTS, type AuthenticatedSession } from '../types/rivox';
+import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { ACTS } from '../types/rivox';
+import { STUDIO_URL } from '../config/studio';
 import { MagneticButton } from './kinetic/MagneticButton';
 import { DecryptedText } from './kinetic/DecryptedText';
 
@@ -9,9 +10,6 @@ interface NavbarProps {
   onToggleMotion: () => void;
   audioEnabled: boolean;
   onToggleAudio: () => void;
-  onOpenLogin: () => void;
-  session: AuthenticatedSession | null;
-  onOpenConsole: () => void;
 }
 
 export function Navbar({
@@ -20,9 +18,6 @@ export function Navbar({
   onToggleMotion,
   audioEnabled,
   onToggleAudio,
-  onOpenLogin,
-  session,
-  onOpenConsole,
 }: NavbarProps) {
   const currentAct = ACTS[activeActIndex] ?? ACTS[0];
 
@@ -93,25 +88,14 @@ export function Navbar({
             )}
           </button>
 
-          {session ? (
-            <MagneticButton
-              onClick={onOpenConsole}
-              strength={0.22}
-              className="tap-target swiss-btn swiss-btn-primary h-9 px-3.5 sm:px-4 cursor-pointer whitespace-nowrap"
-            >
-              <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Console</span>
-            </MagneticButton>
-          ) : (
-            <MagneticButton
-              onClick={onOpenLogin}
-              strength={0.24}
-              className="tap-target swiss-btn swiss-btn-ghost h-9 px-3.5 sm:px-4 cursor-pointer whitespace-nowrap"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#10b981]" aria-hidden="true" />
-              <span>Operator Login</span>
-            </MagneticButton>
-          )}
+          <MagneticButton
+            href={STUDIO_URL}
+            strength={0.24}
+            className="tap-target swiss-btn swiss-btn-ghost h-9 px-3.5 sm:px-4 cursor-pointer whitespace-nowrap no-underline"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-[#10b981]" aria-hidden="true" />
+            <span>Operator Login</span>
+          </MagneticButton>
         </div>
       </div>
     </header>

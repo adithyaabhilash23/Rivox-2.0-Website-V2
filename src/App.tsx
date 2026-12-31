@@ -8,8 +8,6 @@ import { TacticalCursor } from './components/kinetic/TacticalCursor';
 import { BootPreloader } from './components/BootPreloader';
 import { Navbar } from './components/Navbar';
 import { ScrollProgressRail } from './components/ScrollProgressRail';
-import { OperatorLoginModal } from './components/OperatorLoginModal';
-import { ConsoleHandoffView } from './components/ConsoleHandoffView';
 import { HeroAct } from './sections/HeroAct';
 import { IngestionAct } from './sections/IngestionAct';
 import { TwinSensorsAct } from './sections/TwinSensorsAct';
@@ -20,7 +18,6 @@ import { LaunchCTAAct } from './sections/LaunchCTAAct';
 import { rivoxSynth } from './audio/rivoxSynth';
 import {
   ACTS,
-  type AuthenticatedSession,
   type ComputeMode,
   type HazardToggleId,
   type ThreatPipelineType,
@@ -45,10 +42,6 @@ export default function App() {
   );
   const [motionPaused, setMotionPaused] = useState(false);
 
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [session, setSession] = useState<AuthenticatedSession | null>(null);
-  const [showConsole, setShowConsole] = useState(false);
-  const savedScrollYRef = useRef(0);
   const lenisRef = useRef<Lenis | null>(null);
   const velocityRef = useRef(0);
 
@@ -60,16 +53,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = showConsole && session
-      ? 'Operations Console | RIVOX 2.0'
-      : 'RIVOX 2.0 — Spatial Surveillance & Emergency Decision Support';
-  }, [showConsole, session]);
+    document.title = 'RIVOX 2.0 — Spatial Surveillance & Emergency Decision Support';
+  }, []);
 
   useEffect(() => {
-    if (showConsole) {
-      velocityRef.current = 0;
-      return;
-    }
 
     const measureActiveAct = () => {
       const doc = document.documentElement;
@@ -136,7 +123,7 @@ export default function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [showConsole, reducedMotion, motionPaused]);
+  }, [reducedMotion, motionPaused]);
 
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
   const handleScanComplete = useCallback(() => setScanStatus('complete'), []);
@@ -197,46 +184,7 @@ export default function App() {
     rivoxSynth.playRouteChime(false);
   };
 
-  const handleAuthenticated = (nextSession: AuthenticatedSession) => {
-    savedScrollYRef.current = window.scrollY;
-    setSession(nextSession);
-    setLoginOpen(false);
-    setShowConsole(true);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-
-  const handleLogout = () => {
-    setShowConsole(false);
-    setSession(null);
-    requestAnimationFrame(() => {
-      window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-    });
-  };
-
-  const handleBackToShowcase = () => {
-    setShowConsole(false);
-    requestAnimationFrame(() => {
-      window.scrollTo({ top: savedScrollYRef.current, behavior: 'auto' });
-    });
-  };
-
   const motionDisabled = reducedMotion || motionPaused;
-
-  if (showConsole && session) {
-    return (
-      <MotionConfig reducedMotion="user">
-        <TacticalCursor enabled={!motionDisabled} />
-        <ConsoleHandoffView
-          session={session}
-          activeHazards={activeHazards}
-          onToggleHazard={handleToggleHazard}
-          onResetHazards={handleResetHazards}
-          onLogout={handleLogout}
-          onBackToShowcase={handleBackToShowcase}
-        />
-      </MotionConfig>
-    );
-  }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -272,13 +220,6 @@ export default function App() {
           onToggleMotion={() => setMotionPaused((p) => !p)}
           audioEnabled={audioEnabled}
           onToggleAudio={handleToggleAudio}
-          onOpenLogin={() => setLoginOpen(true)}
-          session={session}
-          onOpenConsole={() => {
-            savedScrollYRef.current = window.scrollY;
-            setShowConsole(true);
-            window.scrollTo({ top: 0, behavior: 'auto' });
-          }}
         />
 
         <ScrollProgressRail activeActIndex={activeActIndex} scrollProgress={scrollProgress} />
@@ -286,7 +227,6 @@ export default function App() {
         <main className="relative z-10">
           <HeroAct
             onInitiateScan={handleInitiateScan}
-            onOpenLogin={() => setLoginOpen(true)}
             scanStatus={scanStatus}
           />
 
@@ -311,23 +251,10 @@ export default function App() {
           <SearchComputeAct computeMode={computeMode} onComputeModeChange={handleComputeModeChange} />
 
           <LaunchCTAAct
-            onOpenLogin={() => setLoginOpen(true)}
-            session={session}
-            onOpenConsole={() => {
-              savedScrollYRef.current = window.scrollY;
-              setShowConsole(true);
-              window.scrollTo({ top: 0, behavior: 'auto' });
-            }}
             velocityRef={velocityRef}
             reducedMotion={motionDisabled}
           />
         </main>
-
-        <OperatorLoginModal
-          open={loginOpen}
-          onClose={() => setLoginOpen(false)}
-          onAuthenticated={handleAuthenticated}
-        />
       </div>
     </MotionConfig>
   );

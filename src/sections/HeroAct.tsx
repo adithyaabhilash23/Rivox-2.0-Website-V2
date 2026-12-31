@@ -3,13 +3,14 @@ import { SplitTextReveal } from '../components/kinetic/SplitTextReveal';
 import { DecryptedText } from '../components/kinetic/DecryptedText';
 import { MagneticButton } from '../components/kinetic/MagneticButton';
 
+import { STUDIO_URL } from '../config/studio';
+
 interface HeroActProps {
   onInitiateScan: () => void;
-  onOpenLogin: () => void;
   scanStatus: 'idle' | 'scanning' | 'complete';
 }
 
-export function HeroAct({ onInitiateScan, onOpenLogin, scanStatus }: HeroActProps) {
+export function HeroAct({ onInitiateScan, scanStatus }: HeroActProps) {
   return (
     <section
       id="act-hero"
@@ -60,9 +61,9 @@ export function HeroAct({ onInitiateScan, onOpenLogin, scanStatus }: HeroActProp
             </MagneticButton>
 
             <MagneticButton
-              onClick={onOpenLogin}
+              href={STUDIO_URL}
               strength={0.26}
-              className="tap-target swiss-btn swiss-btn-ghost h-11 px-5 cursor-pointer"
+              className="tap-target swiss-btn swiss-btn-ghost h-11 px-5 cursor-pointer no-underline"
             >
               <span>Operator Login</span>
             </MagneticButton>
